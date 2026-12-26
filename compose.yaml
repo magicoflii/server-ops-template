@@ -1,0 +1,3 @@
+# 母版没有业务容器。实例中替换 services，固定镜像版本和端口绑定。
+name: server-ops
+services: {}

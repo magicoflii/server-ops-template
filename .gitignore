@@ -1,0 +1,20 @@
+# 本机文件与可能含明文的原子写入临时文件
+secrets.toml
+.secrets.*
+secrets.toml.*
+!/secrets.toml.age
+/import/
+/generated/
+age.key
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+*.bundle
+*.log
+*.swp
+*~
+__pycache__/
+*.py[cod]

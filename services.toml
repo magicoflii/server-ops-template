@@ -1,0 +1,7 @@
+# 用 ./ops init --id <逻辑ID> --interface <业务网卡> 填写，已有值不会被重置。
+[server]
+id = ""
+interface = ""
+
+# 每个容器和纳管的原生服务各一条，参见 README.md 及 DESIGN.md 第 4 节。
+[services]
