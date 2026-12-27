@@ -59,7 +59,8 @@ def mount_guard(dep, env, host):
 def delivery(strict=False):
     require(Path('.git').exists(), '请先在实例根目录建立独立 Git 仓库')
     tracked = output(['git', 'ls-files', '-z'], 'Git 清单检查失败').split('\0')
-    require(not any(p.startswith(('import/', 'generated/')) or p in ('import', 'generated') or
+    require(not any(p.startswith(('import/', 'generated/', '.local-state/', 'state/.writing-')) or
+                    p in ('import', 'generated', '.local-state') or
                     Path(p).name in ('secrets.toml', '.env') or p.endswith(('.key', '.p12', '.pfx')) or
                     (Path(p).name.startswith('.env.') and Path(p).name != '.env.example') or
                     (Path(p).name.startswith('secrets.toml.') and p != 'secrets.toml.age')

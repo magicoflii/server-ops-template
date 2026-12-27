@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 
 import tomllib
 
-from scripts import credentials, runtime
+from scripts import credentials, memory, runtime
 from scripts.model import address, catalog, load, machine, matches, regular, require, write_changed
 
 
@@ -27,6 +27,7 @@ def parse():
     init.add_argument('--id', help='新实例的逻辑机器 ID')
     init.add_argument('--interface', help='预期业务网卡名')
     init.add_argument('--ip', help='本机已分配的 IPv4，不修改操作系统网络')
+    memory.arguments(commands, init)
     for name, help_text in [('check', '只读预检'), ('apply', '应用本机配置'), ('status', '核对声明与运行状态')]:
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument('--profile', action='append', default=[], help='额外启用已声明的 Compose Profile，可重复')
@@ -36,9 +37,11 @@ def parse():
             group.add_argument('--delivery', action='store_true', help='额外阻止临时资料或缺失加密备份的交付')
         elif name == 'apply':
             cmd.add_argument('--dry-run', action='store_true', help='只读预览；不生成文件，不启动或重建')
+            memory.operation_options(cmd)
     commands.add_parser('endpoints', help='列出声明的无密访问地址')
     sec = commands.add_parser('secrets', help='本机凭据及 age 加密副本')
     sec.add_argument('action', choices=['check', 'backup', 'restore', 'import'])
+    memory.operation_options(sec)
     return parser.parse_args()
 
 
@@ -66,6 +69,7 @@ def init(args):
     identity = server.get('id')
     if identity:
         machine(identity)
+    text = memory.configure(args, cfg, text)
     if args.ip:
         require(identity, '请先指定机器 ID')
         ip = address(args.ip)
@@ -85,6 +89,8 @@ def init(args):
     if not existing:
         with plain.open('xb') as stream:
             stream.write(example)
+    if identity:
+        memory.initialize(server)
     print(f'实例：{identity or "未设置"}，已准备目录与凭据骨架；未部署，请完善服务后执行 ./ops check。')
 
 
@@ -97,7 +103,15 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.command == 'init':
             return init(args)
+        if args.command in memory.COMMANDS:
+            return memory.run(args)
         cfg = catalog()
+        if ((args.command == 'apply' and not args.dry_run) or
+                (args.command == 'secrets' and args.action != 'check') or getattr(args, 'delivery', False)):
+            memory.guard(cfg['server'], args)
+        else:
+            require(getattr(args, 'transaction', None) is None and getattr(args, 'confirm', None) is None,
+                    '只读命令不能启动事务')
         print('机器：', cfg['server']['id'], '操作：', args.command)
         if args.command == 'secrets':
             credentials.run(args.action, cfg)

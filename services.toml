@@ -2,6 +2,10 @@
 [server]
 id = ""
 interface = ""
+# 协作信息与业务地址分离。省略时为独立节点，项目 ID 默认沿用机器 ID。
+# role = "member"  # standalone / coordinator / member
+# project_id = "example-project"
+# coordinator = "node01"  # 仅 member 必填，不能是自己
 
 # 每个容器和纳管的原生服务各一条，参见 README.md 及 DESIGN.md 第 4 节。
 [services]

@@ -1,6 +1,10 @@
-# server-ops-template · 单机运维母版
+# server-ops-template · 离线运维与持续接管母版 v1.1
 
-**这不是一台已部署的服务器。** 母版只保存通用工具、空声明和文档。实例化后，在这里补上本机标签、服务用途、启动次序、验收与联系人。设计依据见 [DESIGN.md](DESIGN.md)，首版实际能力和限制以下文为准。
+**这不是一台已部署的服务器。** 母版只保存通用工具、空声明和文档。实例化后，在这里补上本机标签、服务用途、启动次序、验收与联系人。设计依据见 [DESIGN.md](DESIGN.md)，实际能力和限制以下文为准。
+
+**换人、换 Agent 或中断后：** 核对工作目录、[接管规则](AGENTS.md)、机器和当前授权。只在已审查的实例运行 `./ops resume`，按[接管手册](handover/RESUME.md)核实未决事务与现场。无需业务服务、联网、Docker 或原聊天历史。工具不会替你执行记录中的命令。
+
+**从旧版升级：** 先读[迁移与回退说明](UPGRADE.md)，不要将母版直接覆盖到实例。新实例默认是独立节点；角色只影响项目记录，不影响服务依赖。
 
 ## 1. 工程师：从已审查的提交创建实例
 
@@ -26,9 +30,19 @@ cd ~/server-ops
 ./ops --help
 # 示例值，不能直接用作真实部署。也可只执行 ./ops init，随后手动填写。
 ./ops init --id node01 --interface eth0 --ip 192.0.2.11
+./ops resume
 ```
 
-`init` 显示架构、运行身份、空间和缺失工具，补齐空字段和目录，独占创建权限为 0600 的 `secrets.toml`。已填的身份、地址和凭据不会被重置。请另按 [宿主机清单](deployments/host.md) 确认设备、数据归属与运行环境。不要在母版中初始化真实机器。
+`init` 显示架构、运行身份、空间和缺失工具，补齐空字段和目录，独占创建权限为 0600 的 `secrets.toml`。有 ID 时建立独立工作记录；已填身份、地址、凭据和进度不会被重置。请另按 [宿主机清单](deployments/host.md) 确认设备、数据归属与运行环境。不要在母版中初始化真实机器。
+
+多机场景在首次初始化时另选以下一条（分别在两个全新实例执行，业务网卡和地址另填）：
+
+```bash
+./ops init --id node01 --role coordinator --project-id demo
+./ops init --id node02 --role member --project-id demo --coordinator node01
+```
+
+协调节点维护总计划和其他节点已核实的提交引用；成员保留本机事实、适用授权和独立恢复步骤。不会自动连接、同步或继承对端权限。开始工作前填写[项目目标](project/PROJECT.md)、[决策](project/DECISIONS.md)、[授权边界](project/AUTHORIZATION.md)及[实施计划](project/PLAN.md)。工作版本只保存在本机；审查 `./ops handover` 后用 `./ops memory snapshot --reviewed` 固化正式快照。命令和中断处理见[工作记录指南](state/README.md)。
 
 ## 2. 填写本机方案
 

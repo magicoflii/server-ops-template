@@ -5,6 +5,8 @@ secrets.toml.*
 !/secrets.toml.age
 /import/
 /generated/
+/.local-state
+/state/.writing-*
 age.key
 *.key
 *.p12
